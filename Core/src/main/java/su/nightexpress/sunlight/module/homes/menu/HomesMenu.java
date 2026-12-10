@@ -16,9 +16,9 @@ import org.bukkit.inventory.InventoryView;
 import org.bukkit.inventory.MenuType;
 import org.jspecify.annotations.NonNull;
 
-import su.nightexpress.nightcore.bridge.item.AdaptedItem;
 import su.nightexpress.nightcore.config.ConfigValue;
 import su.nightexpress.nightcore.config.FileConfig;
+import su.nightexpress.nightcore.integration.item.AdaptedItem;
 import su.nightexpress.nightcore.locale.entry.IconLocale;
 import su.nightexpress.nightcore.ui.inventory.item.ItemPopulator;
 import su.nightexpress.nightcore.ui.inventory.item.MenuItem;
@@ -87,7 +87,7 @@ public class HomesMenu extends AbstractObjectMenu<UUID> {
             })
             .itemProvider((context, home) -> {
                 AdaptedItem adaptedItem = this.module.getSettings().getIconOrDefault(home.getIconId());
-                NightItem item = adaptedItem.itemStack().map(NightItem::fromItemStack).orElse(NightItem.fromType(
+                NightItem item = adaptedItem.createOptional().map(NightItem::fromItemStack).orElse(NightItem.fromType(
                     Material.RED_BED));
                 IconLocale locale = home.isFavorite() ? HomesLang.UI_HOMES_FAVORITE : HomesLang.UI_HOMES_NORMAL;
 
@@ -153,7 +153,8 @@ public class HomesMenu extends AbstractObjectMenu<UUID> {
     }
 
     @Override
-    public void onPrepare(@NonNull ViewerContext context, @NonNull InventoryView view, @NonNull Inventory inventory, @NonNull List<MenuItem> items) {
+    public void onPrepare(@NonNull ViewerContext context, @NonNull InventoryView view, @NonNull Inventory inventory,
+                          @NonNull List<MenuItem> items) {
         UUID targetId = this.getObject(context);
 
         List<Home> homes = this.module.getHomes(targetId).stream().sorted(Comparator.comparing(Home::getId)).toList();

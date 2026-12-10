@@ -9,10 +9,9 @@ import java.util.function.BiConsumer;
 import org.bukkit.inventory.ItemStack;
 import org.jspecify.annotations.NonNull;
 
-import su.nightexpress.nightcore.bridge.item.AdaptedItem;
 import su.nightexpress.nightcore.config.FileConfig;
 import su.nightexpress.nightcore.config.Writeable;
-import su.nightexpress.nightcore.integration.item.codec.AdaptedItemCodec;
+import su.nightexpress.nightcore.integration.item.AdaptedItem;
 import su.nightexpress.nightcore.util.Numbers;
 
 public class KitContent implements Writeable {
@@ -41,7 +40,8 @@ public class KitContent implements Writeable {
             int slot = Numbers.parseInteger(sId).orElse(-1);
             if (slot < 0) return;
 
-            AdaptedItem adaptedItem = AdaptedItemCodec.read(config, path + "." + sId);
+            AdaptedItem adaptedItem = config.get(path + "." + sId, AdaptedItem.class);
+            if (adaptedItem == null) return;
 
             itemBySlotMap.put(slot, adaptedItem);
         });
@@ -60,7 +60,7 @@ public class KitContent implements Writeable {
     public List<ItemStack> give(@NonNull BiConsumer<Integer, ItemStack> consumer) {
         List<ItemStack> leftovers = new ArrayList<>();
         this.itemBySlotMap.forEach((slot, adaptedItem) -> {
-            adaptedItem.itemStack().ifPresent(itemStack -> {
+            adaptedItem.createOptional().ifPresent(itemStack -> {
                 consumer.accept(slot, itemStack);
             });
         });

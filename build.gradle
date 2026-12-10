@@ -6,14 +6,13 @@ plugins {
 
 allprojects {
     group = 'su.nightexpress.sunlight'
-    version = '3.17.2'
+    version = '3.17.3'
 
     repositories {
         mavenLocal()
         mavenCentral()
         maven { url = 'https://repo.papermc.io/repository/maven-public/' }
         maven { url = 'https://repo.nightexpressdev.com/releases' }
-        maven { url = 'https://repo.dmulloy2.net/repository/public/' }
         maven { url = 'https://jitpack.io' }
         maven { url = 'https://repo.extendedclip.com/content/repositories/placeholderapi/' }
         maven { url = 'https://repo.codemc.io/repository/maven-public/' }
@@ -39,9 +38,9 @@ subprojects {
     }
 
     dependencies {
-        compileOnly 'su.nightexpress.nightcore:main:2.16.7'
+        compileOnly 'su.nightexpress.nightcore:main:2.17.1'
         compileOnly 'io.papermc.paper:paper-api:26.3.build.+'
-        compileOnly 'com.comphenix.protocol:ProtocolLib:5.4.0-SNAPSHOT'
+        compileOnly 'net.dmulloy2:ProtocolLib:5.4.0'
         compileOnly 'com.github.retrooper:packetevents-spigot:2.13.0'
         compileOnly 'com.discordsrv:discordsrv:1.28.0'
         compileOnly 'me.clip:placeholderapi:2.11.6'

@@ -7,7 +7,7 @@ import org.bukkit.Tag;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
-import su.nightexpress.nightcore.bridge.item.AdaptedItem;
+import su.nightexpress.nightcore.integration.item.AdaptedItem;
 import su.nightexpress.nightcore.integration.item.ItemBridge;
 import su.nightexpress.nightcore.util.BukkitThing;
 
@@ -23,7 +23,7 @@ public class HomeDefaults {
         Map<String, AdaptedItem> map = new HashMap<>();
 
         Tag.BEDS.getValues().forEach(material -> {
-            map.put(BukkitThing.getValue(material), ItemBridge.get().adaptOrDummy(new ItemStack(material)));
+            map.put(BukkitThing.getValue(material), ItemBridge.get().adaptOrThrow(new ItemStack(material)));
         });
 
         return map;

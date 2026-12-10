@@ -9,8 +9,8 @@ import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 
-import su.nightexpress.nightcore.bridge.item.AdaptedItem;
 import su.nightexpress.nightcore.config.FileConfig;
+import su.nightexpress.nightcore.integration.item.AdaptedItem;
 import su.nightexpress.nightcore.integration.item.ItemBridge;
 import su.nightexpress.nightcore.util.FileUtil;
 import su.nightexpress.nightcore.util.LowerCase;
@@ -55,7 +55,7 @@ public class Kit implements PlaceholderResolvable {
                 ItemStack itemStack = combined[slot];
                 if (itemStack == null || itemStack.getType().isAir()) continue;
 
-                AdaptedItem adaptedItem = ItemBridge.get().adaptOrDummy(itemStack);
+                AdaptedItem adaptedItem = ItemBridge.get().adaptOrThrow(itemStack);
                 itemMap.put(slot, adaptedItem);
             }
 

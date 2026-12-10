@@ -482,7 +482,7 @@ public class ChatModule extends Module {
         MessageContext context = new MessageContext(player, data, originalMessage, format, channel, event.viewers());
         List<ChatProcessor<? super MessageContext>> processors = new ArrayList<>();
 
-        processors.add(new ColorProcessor());
+        //processors.add(new ColorProcessor());
 
         processors.add(new ChannelProcessor(this.plugin)); // Check channel cooldown, remove channel prefix from message.
 

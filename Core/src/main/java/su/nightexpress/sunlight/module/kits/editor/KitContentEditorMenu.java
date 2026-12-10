@@ -23,8 +23,8 @@ import org.bukkit.inventory.PlayerInventory;
 import org.jspecify.annotations.NonNull;
 
 import su.nightexpress.nightcore.NightPlugin;
-import su.nightexpress.nightcore.bridge.item.AdaptedItem;
 import su.nightexpress.nightcore.config.FileConfig;
+import su.nightexpress.nightcore.integration.item.AdaptedItem;
 import su.nightexpress.nightcore.integration.item.ItemBridge;
 import su.nightexpress.nightcore.locale.LangContainer;
 import su.nightexpress.nightcore.locale.LangEntry;
@@ -163,7 +163,7 @@ public class KitContentEditorMenu extends AbstractObjectMenu<KitContentEditorMen
         content.getItemBySlotMap().forEach((slotIndex, adaptedItem) -> {
             int slot = FUSED_SLOTS.get(slotIndex);
 
-            adaptedItem.itemStack().ifPresent(itemStack -> {
+            adaptedItem.createOptional().ifPresent(itemStack -> {
                 inventory.setItem(slot, itemStack);
             });
         });
@@ -215,8 +215,7 @@ public class KitContentEditorMenu extends AbstractObjectMenu<KitContentEditorMen
             ItemStack itemStack = inventory.getItem(slot);
             if (itemStack == null || itemStack.getType().isAir()) continue;
 
-            AdaptedItem adaptedItem = ItemBridge.get().adapt(itemStack).orElse(null);
-            if (adaptedItem == null) continue;
+            AdaptedItem adaptedItem = ItemBridge.get().adapt(itemStack);
 
             itemBySlotMap.put(slotIndex, adaptedItem);
         }

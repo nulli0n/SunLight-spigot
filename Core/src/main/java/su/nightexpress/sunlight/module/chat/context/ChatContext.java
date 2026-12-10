@@ -19,8 +19,7 @@ public abstract class ChatContext {
         this.player = player;
         this.cache = cache;
         this.originalMessage = originalMessage;
-
-        this.setMessage(originalMessage);
+        this.message = originalMessage;
     }
 
     public boolean isCancelled() {

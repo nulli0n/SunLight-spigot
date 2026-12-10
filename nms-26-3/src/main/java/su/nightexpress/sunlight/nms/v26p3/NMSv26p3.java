@@ -97,10 +97,12 @@ public class NMSv26p3 implements SunNMS {
         DedicatedServer server = craftServer.getServer();
         DedicatedPlayerList playerList = craftServer.getHandle();
         ServerLevel level = server.getLevel(Level.OVERWORLD);
-        if (level == null) throw new IllegalStateException("Server level is null");
+        if (level == null)
+            throw new IllegalStateException("Server level is null");
 
         GameProfile profile = new GameProfile(id, name);
-        ServerPlayer serverPlayer = new ServerPlayer(server, level, profile, ClientInformation.createDefault()); // GameMode reset
+        ServerPlayer serverPlayer = new ServerPlayer(server, level, profile, ClientInformation.createDefault()); // GameMode
+                                                                                                                // reset
 
         ProblemReporter reporter = new ProblemReporter.Collector();
         RegistryAccess access = serverPlayer.registryAccess();
@@ -111,7 +113,7 @@ public class NMSv26p3 implements SunNMS {
         var value = TagValueInput.create(reporter, access, input);
 
         serverPlayer.load(value);
-        //serverPlayer.loadGameTypes(input); // Save GameMode on load data
+        // serverPlayer.loadGameTypes(input); // Save GameMode on load data
 
         return serverPlayer.getBukkitEntity();
     }
@@ -154,13 +156,18 @@ public class NMSv26p3 implements SunNMS {
 
     @Override
     public void openPlayerInventory(@NonNull Player player, @NonNull Player owner) {
-        Inventory inventory = this.getPlayerInventory(owner);  // Patched CraftInventory used here to prevent inventory type & size mismatch.
+        Inventory inventory = this.getPlayerInventory(owner); // Patched CraftInventory used here to prevent inventory
+                                                             // type & size mismatch.
         CraftPlayer craftPlayer = (CraftPlayer) player;
         ServerPlayer serverPlayer = craftPlayer.getHandle();
 
-        // There is a "wrong" menu type obtained in the CraftHumanEntity#openInventory -> CraftContainer#getNotchInventoryType(inventory)
-        // This is caused by CraftInventory wrapper with the PlayerInventory container inside, which getNotchInventoryType takes it into an account and returns wrong MenuType.
-        // We have to hardcode the 'windowType' variable here as 9X5 menu type to prevent Network Protocol Error due to slots size mismatch.
+        // There is a "wrong" menu type obtained in the CraftHumanEntity#openInventory
+        // -> CraftContainer#getNotchInventoryType(inventory)
+        // This is caused by CraftInventory wrapper with the PlayerInventory container
+        // inside, which getNotchInventoryType takes it into an account and returns
+        // wrong MenuType.
+        // We have to hardcode the 'windowType' variable here as 9X5 menu type to
+        // prevent Network Protocol Error due to slots size mismatch.
         Reflex.invokeMethod(OPEN_CUSTOM_INVENTORY, null, inventory, serverPlayer,
             net.minecraft.world.inventory.MenuType.GENERIC_9x5);
     }

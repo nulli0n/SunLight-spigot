@@ -9,13 +9,14 @@ import org.bukkit.inventory.ItemStack;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
-import su.nightexpress.nightcore.bridge.item.AdaptedItem;
 import su.nightexpress.nightcore.config.FileConfig;
 import su.nightexpress.nightcore.configuration.AbstractConfig;
 import su.nightexpress.nightcore.configuration.ConfigProperty;
 import su.nightexpress.nightcore.configuration.ConfigType;
 import su.nightexpress.nightcore.configuration.ConfigTypes;
 import su.nightexpress.nightcore.configuration.codec.ConfigCodecs;
+import su.nightexpress.nightcore.configuration.exception.CodecReadException;
+import su.nightexpress.nightcore.integration.item.AdaptedItem;
 import su.nightexpress.nightcore.integration.item.ItemBridge;
 import su.nightexpress.nightcore.integration.item.codec.AdaptedItemCodec;
 import su.nightexpress.nightcore.integration.permission.PermissionPlugins;
@@ -27,8 +28,17 @@ import su.nightexpress.sunlight.module.homes.HomeDefaults;
 public class HomesSettings extends AbstractConfig {
 
     private static final ConfigType<AdaptedItem> ADAPTED_ITEM_CONFIG_TYPE = ConfigType.of(
-        AdaptedItemCodec::read,
-        AdaptedItemCodec::write
+        (config, path) -> {
+            try {
+                return AdaptedItemCodec.INSTANCE.read(config, path);
+            }
+            catch (CodecReadException e) {
+                // TODO Auto-generated catch block
+                e.printStackTrace();
+            }
+            return null;
+        },
+        AdaptedItemCodec.INSTANCE::write
     );
 
     private static final ConfigType<RankTable> RANK_TABLE_CONFIG_TYPE = ConfigType.of(
@@ -125,7 +135,7 @@ public class HomesSettings extends AbstractConfig {
     public AdaptedItem getIconOrDefault(@NotNull String iconId) {
         return Optional.ofNullable(this.getIconPreset(iconId))
             .or(() -> Optional.ofNullable(this.getIconPreset(this.getDefaultIconId())))
-            .orElse(ItemBridge.get().adaptOrDummy(new ItemStack(Material.RED_BED)));
+            .orElse(ItemBridge.get().adaptOrThrow(new ItemStack(Material.RED_BED)));
     }
 
     @NotNull

@@ -16,10 +16,10 @@ import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.MenuType;
 import org.jspecify.annotations.NonNull;
 
-import su.nightexpress.nightcore.bridge.item.AdaptedItem;
 import su.nightexpress.nightcore.config.FileConfig;
 import su.nightexpress.nightcore.configuration.ConfigProperty;
 import su.nightexpress.nightcore.configuration.ConfigTypes;
+import su.nightexpress.nightcore.integration.item.AdaptedItem;
 import su.nightexpress.nightcore.ui.inventory.item.ItemPopulator;
 import su.nightexpress.nightcore.ui.inventory.item.ItemState;
 import su.nightexpress.nightcore.ui.inventory.item.MenuItem;
@@ -90,7 +90,7 @@ public class IconSelectionMenu extends AbstractObjectMenu<Home> {
                 this.module.openHomeSettings(context.getPlayer(), this.getObject(context));
             })
             .itemProvider((context, homeIcon) -> {
-                ItemStack itemStack = homeIcon.adaptedItem.getItemStack();
+                ItemStack itemStack = homeIcon.adaptedItem.createItem();
                 if (itemStack == null) return NightItem.fromType(Material.AIR);
 
                 return NightItem.fromItemStack(itemStack)
@@ -119,7 +119,8 @@ public class IconSelectionMenu extends AbstractObjectMenu<Home> {
     }
 
     @Override
-    public void onPrepare(@NonNull ViewerContext context, @NonNull InventoryView view, @NonNull Inventory inventory, @NonNull List<MenuItem> items) {
+    public void onPrepare(@NonNull ViewerContext context, @NonNull InventoryView view, @NonNull Inventory inventory,
+                          @NonNull List<MenuItem> items) {
         List<HomeIcon> icons = new ArrayList<>();
 
         this.module.getSettings().getIconPresets().forEach((id, item) -> {
