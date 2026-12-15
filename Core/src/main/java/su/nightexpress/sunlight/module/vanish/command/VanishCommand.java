@@ -47,21 +47,14 @@ public class VanishCommand extends AbstractCommandProvider {
             UserProperty<Boolean> setting = VanishModule.VANISH;
 
             boolean state = mode.apply(user.getPropertyOrDefault(setting));
-            user.setProperty(setting, state);
-            user.markDirty();
+            boolean silent = context.hasFlag(CommandArguments.FLAG_SILENT);
 
-            module.vanish(target, state);
+            boolean changed = state ? this.module.enterVanish(target, silent) : this.module.exitVanish(target, silent);
 
-            if (context.getSender() != target) {
+            if (changed && context.getSender() != target) {
                 VanishLang.COMMAND_VANISH_TARGET.message().send(context.getSender(), replacer -> replacer
                     .replace(SLPlaceholders.GENERIC_STATE, CoreLang.getEnabledOrDisabled(state))
                     .replace(SLPlaceholders.forPlayer(target))
-                );
-            }
-
-            if (!context.hasFlag(CommandArguments.FLAG_SILENT)) {
-                VanishLang.COMMAND_VANISH_NOTIFY.message().send(target, replacer -> replacer
-                    .replace(SLPlaceholders.GENERIC_STATE, CoreLang.getEnabledOrDisabled(state))
                 );
             }
         });

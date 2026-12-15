@@ -52,7 +52,7 @@ public class FlyCommandProvider extends AbstractCommandProvider {
         GRAY.wrap("You have set " + WHITE.wrap(PLAYER_DISPLAY_NAME) + "'s fly on " + WHITE.wrap(GENERIC_STATE) + ".")
     );
 
-    private static final MessageLocale MESSAGE_TOGGLE_NOTIFY = LangEntry.builder("Command.Fly.Notify").chatMessage(
+    public static final MessageLocale MESSAGE_TOGGLE_NOTIFY = LangEntry.builder("Command.Fly.Notify").chatMessage(
         Sound.ITEM_FIRECHARGE_USE,
         GRAY.wrap("Your fly has been set on " + WHITE.wrap(GENERIC_STATE) + ".")
     );
@@ -100,18 +100,14 @@ public class FlyCommandProvider extends AbstractCommandProvider {
     private boolean toggleFly(@NotNull CommandContext context, @NotNull ParsedArguments arguments,
                               @NotNull ToggleMode mode) {
         return this.loadPlayerOrSenderAndRunInMainThread(context, arguments, this.module, this.userManager, target -> {
-            target.setAllowFlight(mode.apply(target.getAllowFlight()));
+            boolean state = mode.apply(target.getAllowFlight());
+            boolean silent = context.hasFlag(CommandArguments.FLAG_SILENT);
 
-            if (context.getSender() != target) {
+            boolean changed = state ? this.module.enterFly(target, silent) : this.module.exitFly(target, silent);
+
+            if (changed && context.getSender() != target) {
                 this.module.sendPrefixed(MESSAGE_TOGGLE_FEEDBACK, context.getSender(), builder -> builder
                     .with(CommonPlaceholders.PLAYER.resolver(target))
-                    .with(SLPlaceholders.GENERIC_STATE, () -> CoreLang.STATE_ENABLED_DISALBED.get(target
-                        .getAllowFlight()))
-                );
-            }
-
-            if (!context.hasFlag(CommandArguments.FLAG_SILENT)) {
-                this.module.sendPrefixed(MESSAGE_TOGGLE_NOTIFY, target, builder -> builder
                     .with(SLPlaceholders.GENERIC_STATE, () -> CoreLang.STATE_ENABLED_DISALBED.get(target
                         .getAllowFlight()))
                 );
