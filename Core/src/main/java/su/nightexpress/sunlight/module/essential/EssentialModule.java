@@ -10,11 +10,14 @@ import su.nightexpress.nightcore.integration.permission.PermissionBridge;
 import su.nightexpress.nightcore.util.EntityUtil;
 import su.nightexpress.nightcore.util.Players;
 import su.nightexpress.nightcore.util.bridge.wrapper.NightComponent;
+import su.nightexpress.sunlight.SLPlaceholders;
 import su.nightexpress.sunlight.config.PermissionTree;
 import su.nightexpress.sunlight.hook.placeholder.PlaceholderRegistry;
 import su.nightexpress.sunlight.module.Module;
 import su.nightexpress.sunlight.module.ModuleContext;
 import su.nightexpress.sunlight.module.essential.command.*;
+import su.nightexpress.sunlight.module.essential.event.PlayerFlyEvent;
+import su.nightexpress.sunlight.module.essential.event.PlayerGodEvent;
 import su.nightexpress.sunlight.module.essential.listener.EssentialListener;
 import su.nightexpress.sunlight.module.essential.listener.InvulnerabilityListener;
 import su.nightexpress.sunlight.teleport.TeleportManager;
@@ -120,6 +123,86 @@ public class EssentialModule extends Module {
                 return this.getCustomName(player);
             });
         }
+    }
+
+    public boolean enterFly(@NotNull Player player, boolean silent) {
+        return this.handleFlyEnter(player, silent);
+    }
+
+    public boolean exitFly(@NotNull Player player, boolean silent) {
+        return this.handleFlyExit(player, silent);
+    }
+
+    public boolean enterGod(@NotNull Player player, boolean silent) {
+        return this.handleGodEnter(player, silent);
+    }
+
+    public boolean exitGod(@NotNull Player player, boolean silent) {
+        return this.handleGodExit(player, silent);
+    }
+
+    private boolean handleFlyEnter(@NotNull Player player, boolean silent) {
+        PlayerFlyEvent event = new PlayerFlyEvent(player, true);
+        this.plugin.getPluginManager().callEvent(event);
+        if (event.isCancelled()) return false;
+
+        player.setAllowFlight(true);
+
+        if (!silent) {
+            this.sendPrefixed(FlyCommandProvider.MESSAGE_TOGGLE_NOTIFY, player, builder -> builder
+                .with(SLPlaceholders.GENERIC_STATE, () -> CoreLang.STATE_ENABLED_DISALBED.get(true))
+            );
+        }
+
+        return true;
+    }
+
+    private boolean handleFlyExit(@NotNull Player player, boolean silent) {
+        PlayerFlyEvent event = new PlayerFlyEvent(player, false);
+        this.plugin.getPluginManager().callEvent(event);
+        if (event.isCancelled()) return false;
+
+        player.setAllowFlight(false);
+
+        if (!silent) {
+            this.sendPrefixed(FlyCommandProvider.MESSAGE_TOGGLE_NOTIFY, player, builder -> builder
+                .with(SLPlaceholders.GENERIC_STATE, () -> CoreLang.STATE_ENABLED_DISALBED.get(false))
+            );
+        }
+
+        return true;
+    }
+
+    private boolean handleGodEnter(@NotNull Player player, boolean silent) {
+        PlayerGodEvent event = new PlayerGodEvent(player, true);
+        this.plugin.getPluginManager().callEvent(event);
+        if (event.isCancelled()) return false;
+
+        player.setInvulnerable(true);
+
+        if (!silent) {
+            this.sendPrefixed(EssentialLang.INVULNERABILITY_TOGGLE_NOTIFY, player, builder -> builder
+                .with(SLPlaceholders.GENERIC_STATE, () -> CoreLang.STATE_ENABLED_DISALBED.get(true))
+            );
+        }
+
+        return true;
+    }
+
+    private boolean handleGodExit(@NotNull Player player, boolean silent) {
+        PlayerGodEvent event = new PlayerGodEvent(player, false);
+        this.plugin.getPluginManager().callEvent(event);
+        if (event.isCancelled()) return false;
+
+        player.setInvulnerable(false);
+
+        if (!silent) {
+            this.sendPrefixed(EssentialLang.INVULNERABILITY_TOGGLE_NOTIFY, player, builder -> builder
+                .with(SLPlaceholders.GENERIC_STATE, () -> CoreLang.STATE_ENABLED_DISALBED.get(false))
+            );
+        }
+
+        return true;
     }
 
     @NonNull

@@ -10,6 +10,7 @@ import su.nightexpress.nightcore.core.config.CoreLang;
 import su.nightexpress.nightcore.util.Players;
 import su.nightexpress.nightcore.util.text.NightMessage;
 import su.nightexpress.sunlight.api.provider.VanishProvider;
+import su.nightexpress.sunlight.SLPlaceholders;
 import su.nightexpress.sunlight.config.PermissionTree;
 import su.nightexpress.sunlight.hook.placeholder.PlaceholderRegistry;
 import su.nightexpress.sunlight.module.Module;
@@ -18,6 +19,7 @@ import su.nightexpress.sunlight.module.vanish.command.VanishCommand;
 import su.nightexpress.sunlight.module.vanish.config.VanishConfig;
 import su.nightexpress.sunlight.module.vanish.config.VanishLang;
 import su.nightexpress.sunlight.module.vanish.config.VanishPerms;
+import su.nightexpress.sunlight.module.vanish.event.PlayerVanishEvent;
 import su.nightexpress.sunlight.user.SunUser;
 import su.nightexpress.sunlight.user.property.UserProperty;
 import su.nightexpress.sunlight.user.property.UserPropertyRegistry;
@@ -88,6 +90,58 @@ public class VanishModule extends Module implements VanishProvider {
     public boolean isVanished(@NotNull Player player) {
         SunUser user = this.plugin.getUserManager().getOrFetch(player);
         return user.getPropertyOrDefault(VANISH);
+    }
+
+    public boolean enterVanish(@NotNull Player player, boolean silent) {
+        if (this.isVanished(player)) return false;
+
+        return this.handleVanishEnter(player, silent);
+    }
+
+    public boolean exitVanish(@NotNull Player player, boolean silent) {
+        if (!this.isVanished(player)) return false;
+
+        return this.handleVanishExit(player, silent);
+    }
+
+    private boolean handleVanishEnter(@NotNull Player player, boolean silent) {
+        PlayerVanishEvent event = new PlayerVanishEvent(player, true);
+        this.plugin.getPluginManager().callEvent(event);
+        if (event.isCancelled()) return false;
+
+        SunUser user = this.plugin.getUserManager().getOrFetch(player);
+        user.setProperty(VANISH, true);
+        user.markDirty();
+
+        this.vanish(player, true);
+
+        if (!silent) {
+            VanishLang.COMMAND_VANISH_NOTIFY.message().send(player, replacer -> replacer
+                .replace(SLPlaceholders.GENERIC_STATE, CoreLang.STATE_ENABLED_DISALBED.get(true))
+            );
+        }
+
+        return true;
+    }
+
+    private boolean handleVanishExit(@NotNull Player player, boolean silent) {
+        PlayerVanishEvent event = new PlayerVanishEvent(player, false);
+        this.plugin.getPluginManager().callEvent(event);
+        if (event.isCancelled()) return false;
+
+        SunUser user = this.plugin.getUserManager().getOrFetch(player);
+        user.setProperty(VANISH, false);
+        user.markDirty();
+
+        this.vanish(player, false);
+
+        if (!silent) {
+            VanishLang.COMMAND_VANISH_NOTIFY.message().send(player, replacer -> replacer
+                .replace(SLPlaceholders.GENERIC_STATE, CoreLang.STATE_ENABLED_DISALBED.get(false))
+            );
+        }
+
+        return true;
     }
 
     public void vanish(@NotNull Player player, boolean isVanished) {
