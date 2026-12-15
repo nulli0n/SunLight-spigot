@@ -10,7 +10,7 @@ public class PlayerGodEvent extends Event implements Cancellable {
 
     private static final HandlerList handlerList = new HandlerList();
 
-    private final Player   player;
+    private final Player player;
     private final boolean state;
 
     private boolean isCancelled;
